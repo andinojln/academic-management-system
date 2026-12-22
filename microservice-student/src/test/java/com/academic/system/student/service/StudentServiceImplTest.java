@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 public class StudentServiceImplTest {
 
     @Mock
@@ -32,17 +34,10 @@ public class StudentServiceImplTest {
     @InjectMocks
     private StudentServiceImpl studentService;
 
-    // ===== Patrón utilizado para los Tests Unitarios (Service): Given_When_Then ===== //
-
-    // Dado un entorno - Cuando se ejecuta el
-    // method - Entonces se verifica el resultado
-
     @Test
     @DisplayName("Debe retornar la lista de estudiantes cuando existan registros")
     void findAll_ShouldReturnStudentsList_WhenRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student1 = new Student();
         student1.setId(1L);
         student1.setName("Santiago");
@@ -74,12 +69,10 @@ public class StudentServiceImplTest {
         when(studentRepository.findAll()).thenReturn(students);
         when(studentMapper.toDTOList(students)).thenReturn(expectedStudents);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<StudentDTO> studentsResult = studentService.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentsResult)
                 .isNotNull()
                 .hasSize(2)
@@ -92,20 +85,16 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe retornar la lista vacía cuando no existan registros")
     void findAll_ShouldReturnEmptyList_WhenNoRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         List<Student> emptyList = List.of();
 
         when(studentRepository.findAll()).thenReturn(emptyList);
         when(studentMapper.toDTOList(emptyList)).thenReturn(List.of());
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<StudentDTO> studentsResult = studentService.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentsResult)
                 .isNotNull()
                 .isEmpty();
@@ -114,14 +103,10 @@ public class StudentServiceImplTest {
         verify(studentMapper, times(1)).toDTOList(emptyList);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar el estudiante cuando exista")
     void findById_ShouldReturnStudent_WhenStudentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         Student student = new Student();
@@ -139,12 +124,10 @@ public class StudentServiceImplTest {
         when(studentRepository.findById(studentId)).thenReturn(Optional.of(student));
         when(studentMapper.toDTO(student)).thenReturn(expectedStudent);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         StudentDTO studentResult = studentService.findById(studentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentResult)
                 .isNotNull()
                 .isEqualTo(expectedStudent);
@@ -156,15 +139,12 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void findById_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         when(studentRepository.findById(studentId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentService.findById(studentId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + studentId);
@@ -173,14 +153,10 @@ public class StudentServiceImplTest {
         verifyNoInteractions(studentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe guardar y retornar el estudiante cuando el email no esté registrado")
     void save_ShouldReturnStudent_WhenEmailIsNotRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         StudentDTO inputStudent = new StudentDTO(
                 null,
                 "Santiago",
@@ -209,12 +185,10 @@ public class StudentServiceImplTest {
         when(studentRepository.save(studentToSave)).thenReturn(savedStudent);
         when(studentMapper.toDTO(savedStudent)).thenReturn(expectedStudent);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         StudentDTO studentResult = studentService.save(inputStudent);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentResult)
                 .isNotNull()
                 .isEqualTo(expectedStudent);
@@ -228,19 +202,16 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ConflictException) cuando el email ya esté registrado")
     void save_ShouldThrowConflictException_WhenEmailIsAlreadyRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         StudentDTO inputStudent = new StudentDTO(
                 null,
                 "Santiago",
                 "Rossi",
-                "v.mendez@academia.com"); // Pertenece a otro estudiante registrado
+                "v.mendez@academia.com");
 
         when(studentRepository.existsByEmail(inputStudent.email())).thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentService.save(inputStudent))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("El email '" + inputStudent.email() + "' ya se encuentra registrado");
@@ -250,14 +221,10 @@ public class StudentServiceImplTest {
         verifyNoInteractions(studentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe actualizar y retornar el estudiante cuando el email no esté registrado")
     void update_ShouldReturnStudent_WhenEmailIsNotRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         Student existingStudent = new Student();
@@ -283,17 +250,14 @@ public class StudentServiceImplTest {
         when(studentRepository.save(existingStudent)).thenReturn(existingStudent);
         when(studentMapper.toDTO(existingStudent)).thenReturn(expectedStudent);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         StudentDTO studentResult = studentService.update(studentId, inputStudent);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentResult)
                 .isNotNull()
                 .isEqualTo(expectedStudent);
 
-        // Verifica la mutación de estado en la entidad existente antes de persistir
         assertThat(existingStudent.getName()).isEqualTo(inputStudent.name());
         assertThat(existingStudent.getLastName()).isEqualTo(inputStudent.lastName());
         assertThat(existingStudent.getEmail()).isEqualTo(inputStudent.email());
@@ -307,9 +271,7 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe actualizar y retornar el estudiante cuando el email no sea modificado")
     void update_ShouldReturnStudent_WhenEmailIsNotModified() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
         String sameEmail = "s.rossi@academia.com";
 
@@ -319,7 +281,6 @@ public class StudentServiceImplTest {
         existingStudent.setLastName("Rossi");
         existingStudent.setEmail(sameEmail);
 
-        // Solo cambian el nombre y apellido, el email sigue siendo el mismo
         StudentDTO inputStudent = new StudentDTO(
                 studentId,
                 "updated__Santiago",
@@ -336,17 +297,14 @@ public class StudentServiceImplTest {
         when(studentRepository.save(existingStudent)).thenReturn(existingStudent);
         when(studentMapper.toDTO(existingStudent)).thenReturn(expectedStudent);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         StudentDTO studentResult = studentService.update(studentId, inputStudent);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(studentResult)
                 .isNotNull()
                 .isEqualTo(expectedStudent);
 
-        // Verifica la mutación de estado en la entidad existente antes de persistir
         assertThat(existingStudent.getName()).isEqualTo(inputStudent.name());
         assertThat(existingStudent.getLastName()).isEqualTo(inputStudent.lastName());
 
@@ -359,9 +317,7 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ConflictException) cuando el email ya esté registrado")
     void update_ShouldThrowConflictException_WhenEmailIsAlreadyRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         Student existingStudent = new Student();
@@ -374,13 +330,12 @@ public class StudentServiceImplTest {
                 studentId,
                 existingStudent.getName(),
                 existingStudent.getLastName(),
-                "v.mendez@academia.com"); // Pertenece a otro estudiante registrado
+                "v.mendez@academia.com");
 
         when(studentRepository.findById(studentId)).thenReturn(Optional.of(existingStudent));
         when(studentRepository.existsByEmail(inputStudent.email())).thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentService.update(studentId, inputStudent))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("El email '" + inputStudent.email() + "' ya se encuentra registrado");
@@ -394,9 +349,7 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void update_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         StudentDTO inputStudent = new StudentDTO(
@@ -407,8 +360,7 @@ public class StudentServiceImplTest {
 
         when(studentRepository.findById(studentId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentService.update(studentId, inputStudent))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + studentId);
@@ -419,20 +371,15 @@ public class StudentServiceImplTest {
         verifyNoInteractions(studentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar el estudiante cuando exista")
     void delete_ShouldDeleteStudent_WhenStudentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         when(studentRepository.existsById(studentId)).thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatNoException().isThrownBy(() -> studentService.delete(studentId));
 
         verify(studentRepository, times(1)).existsById(studentId);
@@ -443,15 +390,12 @@ public class StudentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void delete_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         when(studentRepository.existsById(studentId)).thenReturn(false);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentService.delete(studentId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + studentId);

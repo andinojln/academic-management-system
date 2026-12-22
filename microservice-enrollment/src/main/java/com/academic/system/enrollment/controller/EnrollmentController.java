@@ -196,7 +196,6 @@ public class EnrollmentController {
             )
     })
     public ResponseEntity<EnrollmentDTO> save(@Valid @RequestBody EnrollmentDTO enrollment) {
-
         EnrollmentDTO savedEnrollment = enrollmentService.save(enrollment);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedEnrollment);
     }

@@ -14,11 +14,13 @@
 	<name>microservice-eureka</name>
 
 	<dependencies>
-		<!-- Spring Starters (Versiones gestionadas por el Parent) -->
+		<!-- Spring Boot Starters -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
+
+		<!-- Spring Cloud -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-config</artifactId>

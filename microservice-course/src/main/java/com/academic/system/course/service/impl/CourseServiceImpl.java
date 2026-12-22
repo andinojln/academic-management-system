@@ -22,7 +22,6 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public List<CourseDTO> findAll() {
-
         List<Course> courses = courseRepository.findAll();
         return courseMapper.toDTOList(courses);
     }
@@ -30,18 +29,15 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public CourseDTO findById(Long id) {
-
         return courseRepository.findById(id)
                 .map(courseMapper::toDTO)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Curso no encontrado con el ID: " + id
-                ));
+                        "Curso no encontrado con el ID: " + id));
     }
 
     @Override
     @Transactional
     public CourseDTO save(CourseDTO course) {
-
         Course courseToSave = courseMapper.toEntity(course);
         Course savedCourse = courseRepository.save(courseToSave);
 
@@ -51,11 +47,9 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public CourseDTO update(Long id, CourseDTO course) {
-
         Course existingCourse = courseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Curso no encontrado con el ID: " + id
-                ));
+                        "Curso no encontrado con el ID: " + id));
 
         existingCourse.setName(course.name());
         existingCourse.setTeacher(course.teacher());
@@ -67,11 +61,9 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public void delete(Long id) {
-
         if (!courseRepository.existsById(id)) {
             throw new ResourceNotFoundException(
-                    "Curso no encontrado con el ID: " + id
-            );
+                    "Curso no encontrado con el ID: " + id);
         }
 
         courseRepository.deleteById(id);

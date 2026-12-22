@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 public class EnrollmentServiceImplTest {
 
     @Mock
@@ -44,15 +46,11 @@ public class EnrollmentServiceImplTest {
     @InjectMocks
     private EnrollmentServiceImpl enrollmentService;
 
-    // ===== Patrón utilizado para los Tests Unitarios (Service): Given_When_Then ===== //
-
     @Test
     @DisplayName("Debe retornar la inscripción con datos enriquecidos " +
             "cuando el estudiante y el curso existan")
     void findById_ShouldReturnEnrollment_WhenStudentAndCourseExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -88,12 +86,10 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenReturn(student);
         when(courseClient.findById(courseId)).thenReturn(course);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.findById(enrollmentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
@@ -108,9 +104,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la inscripción con datos de fallback " +
             "cuando el estudiante no exista pero el curso sí")
     void findById_ShouldReturnEnrollmentWithFallback_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -147,12 +141,10 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenThrow(notFoundException);
         when(courseClient.findById(courseId)).thenReturn(course);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.findById(enrollmentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
@@ -167,9 +159,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la inscripción con datos de fallback " +
             "cuando el curso no exista pero el estudiante sí")
     void findById_ShouldReturnEnrollmentWithFallback_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -206,12 +196,10 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenReturn(student);
         when(courseClient.findById(courseId)).thenThrow(notFoundException);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.findById(enrollmentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
@@ -225,15 +213,12 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando la inscripción no exista")
     void findById_ShouldThrowResourceNotFoundException_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         when(enrollmentRepository.findById(enrollmentId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.findById(enrollmentId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Inscripción no encontrada con el ID: " + enrollmentId);
@@ -242,15 +227,11 @@ public class EnrollmentServiceImplTest {
         verifyNoInteractions(studentClient, courseClient, enrollmentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar la lista de inscripciones " +
             "cuando el estudiante y los cursos existan")
     void findAllByStudentId_ShouldReturnEnrollmentsList_WhenStudentAndCoursesExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -288,12 +269,10 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.findAllByStudentId(studentId)).thenReturn(enrollments);
         when(courseClient.findById(courseId)).thenReturn(course);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByStudentId(studentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .hasSize(1)
@@ -309,9 +288,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la lista vacía cuando el estudiante " +
             "exista pero no tenga inscripciones")
     void findAllByStudentId_ShouldReturnEmptyList_WhenStudentExistsButHasNoEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         StudentDTO student = new StudentDTO(
@@ -323,12 +300,10 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenReturn(student);
         when(enrollmentRepository.findAllByStudentId(studentId)).thenReturn(List.of());
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByStudentId(studentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .isEmpty();
@@ -342,9 +317,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la lista de inscripciones con " +
             "datos de fallback cuando los cursos no existan")
     void findAllByStudentId_ShouldReturnEnrollmentsListWithFallback_WhenCoursesDoNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -383,12 +356,10 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.findAllByStudentId(studentId)).thenReturn(enrollments);
         when(courseClient.findById(courseId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByStudentId(studentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .hasSize(1)
@@ -403,16 +374,13 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void findAllByStudentId_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
         FeignException.NotFound feignNotFoundException = mock(FeignException.NotFound.class);
 
         when(studentClient.findById(studentId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.findAllByStudentId(studentId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + studentId);
@@ -421,15 +389,11 @@ public class EnrollmentServiceImplTest {
         verifyNoInteractions(enrollmentRepository, courseClient, enrollmentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar la lista de inscripciones " +
             "cuando el curso y los estudiantes existan")
     void findAllByCourseId_ShouldReturnEnrollmentsList_WhenCourseAndStudentsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -467,12 +431,10 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.findAllByCourseId(courseId)).thenReturn(enrollments);
         when(studentClient.findById(studentId)).thenReturn(student);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByCourseId(courseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .hasSize(1)
@@ -488,9 +450,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la lista vacía cuando el curso " +
             "exista pero no tenga inscripciones")
     void findAllByCourseId_ShouldReturnEmptyList_WhenCourseExistsButNoEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO course = new CourseDTO(
@@ -501,12 +461,10 @@ public class EnrollmentServiceImplTest {
         when(courseClient.findById(courseId)).thenReturn(course);
         when(enrollmentRepository.findAllByCourseId(courseId)).thenReturn(List.of());
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByCourseId(courseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .isEmpty();
@@ -520,9 +478,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe retornar la lista de inscripciones con " +
             "datos de fallback cuando los estudiantes no existan")
     void findAllByCourseId_ShouldReturnEnrollmentsListWithFallback_WhenStudentsDoNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -561,12 +517,10 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.findAllByCourseId(courseId)).thenReturn(enrollments);
         when(studentClient.findById(studentId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<EnrollmentDTO> enrollmentsResult = enrollmentService.findAllByCourseId(courseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentsResult)
                 .isNotNull()
                 .hasSize(1)
@@ -581,16 +535,13 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void findAllByCourseId_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
         FeignException.NotFound feignNotFoundException = mock(FeignException.NotFound.class);
 
         when(courseClient.findById(courseId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.findAllByCourseId(courseId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + courseId);
@@ -599,15 +550,11 @@ public class EnrollmentServiceImplTest {
         verifyNoInteractions(enrollmentRepository, studentClient, enrollmentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe guardar y retornar la inscripción " +
             "cuando el estudiante y el curso existan")
     void save_ShouldReturnEnrollment_WhenStudentAndCourseExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -637,7 +584,6 @@ public class EnrollmentServiceImplTest {
         enrollmentToSave.setStudentId(enrollmentRequest.studentId());
         enrollmentToSave.setCourseId(enrollmentRequest.courseId());
 
-        // Entidad simulada ya guardada en la DB con ID y fecha de inscripción
         Enrollment savedEnrollment = new Enrollment();
         savedEnrollment.setId(enrollmentId);
         savedEnrollment.setEnrollmentDate(enrollmentDate);
@@ -660,12 +606,10 @@ public class EnrollmentServiceImplTest {
         when(enrollmentMapper.toEntity(enrollmentRequest)).thenReturn(enrollmentToSave);
         when(enrollmentRepository.save(enrollmentToSave)).thenReturn(savedEnrollment);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.save(enrollmentRequest);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
@@ -684,9 +628,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe lanzar (ConflictException) cuando " +
             "el estudiante ya esté inscrito en el curso")
     void save_ShouldThrowConflictException_WhenEnrollmentAlreadyExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
 
@@ -701,8 +643,7 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.existsByStudentIdAndCourseId(studentId, courseId))
                 .thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.save(enrollmentRequest))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("El estudiante ya está inscrito en el curso");
@@ -717,9 +658,7 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void save_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
         FeignException.NotFound feignNotFoundException = mock(FeignException.NotFound.class);
@@ -737,8 +676,7 @@ public class EnrollmentServiceImplTest {
 
         when(studentClient.findById(studentId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.save(enrollmentRequest))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + studentId);
@@ -754,9 +692,7 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void save_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
         FeignException.NotFound feignNotFoundException = mock(FeignException.NotFound.class);
@@ -781,8 +717,7 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenReturn(student);
         when(courseClient.findById(courseId)).thenThrow(feignNotFoundException);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.save(enrollmentRequest))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + courseId);
@@ -796,15 +731,11 @@ public class EnrollmentServiceImplTest {
         verify(enrollmentRepository, never()).save(any(Enrollment.class));
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe actualizar y retornar la inscripción " +
             "cuando el estudiante y el curso existan")
     void update_ShouldReturnEnrollment_WhenStudentAndCourseExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -856,17 +787,14 @@ public class EnrollmentServiceImplTest {
         when(courseClient.findById(newCourseId)).thenReturn(course);
         when(enrollmentRepository.save(existingEnrollment)).thenReturn(existingEnrollment);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.update(enrollmentId, enrollmentRequest);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
 
-        // Verifica que los datos existentes fueron actualizados con los nuevos valores
         assertThat(existingEnrollment.getStudentId()).isEqualTo(newStudentId);
         assertThat(existingEnrollment.getCourseId()).isEqualTo(newCourseId);
 
@@ -885,9 +813,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe actualizar y retornar la inscripción cuando " +
             "el estudiante y el curso no sean modificados")
     void update_ShouldReturnEnrollment_WhenStudentAndCourseAreNotModified() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -900,7 +826,6 @@ public class EnrollmentServiceImplTest {
         existingEnrollment.setStudentId(studentId);
         existingEnrollment.setCourseId(courseId);
 
-        // Mismos IDs de estudiante y curso
         EnrollmentDTO enrollmentRequest = new EnrollmentDTO(
                 null,
                 null,
@@ -935,17 +860,14 @@ public class EnrollmentServiceImplTest {
         when(courseClient.findById(courseId)).thenReturn(course);
         when(enrollmentRepository.save(existingEnrollment)).thenReturn(existingEnrollment);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         EnrollmentDTO enrollmentResult = enrollmentService.update(enrollmentId, enrollmentRequest);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollmentResult)
                 .isNotNull()
                 .isEqualTo(expectedEnrollment);
 
-        // Confirma que los datos se mantuvieron intactos
         assertThat(existingEnrollment.getStudentId()).isEqualTo(studentId);
         assertThat(existingEnrollment.getCourseId()).isEqualTo(courseId);
 
@@ -961,9 +883,7 @@ public class EnrollmentServiceImplTest {
     @DisplayName("Debe lanzar (ConflictException) cuando ya exista " +
             "una inscripción para el estudiante en el curso")
     void update_ShouldThrowConflictException_WhenEnrollmentAlreadyExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -992,8 +912,7 @@ public class EnrollmentServiceImplTest {
         when(enrollmentRepository.existsByStudentIdAndCourseId(newStudentId, newCourseId))
                 .thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.update(enrollmentId, enrollmentRequest))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Ya existe una inscripción para el estudiante en este curso");
@@ -1010,9 +929,7 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando la inscripción no exista")
     void update_ShouldThrowResourceNotFoundException_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         EnrollmentDTO enrollmentRequest = new EnrollmentDTO(
@@ -1025,8 +942,7 @@ public class EnrollmentServiceImplTest {
 
         when(enrollmentRepository.findById(enrollmentId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.update(enrollmentId, enrollmentRequest))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Inscripción no encontrada con el ID: " + enrollmentId);
@@ -1040,9 +956,7 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el estudiante no exista")
     void update_ShouldThrowResourceNotFoundException_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -1072,8 +986,7 @@ public class EnrollmentServiceImplTest {
 
         when(studentClient.findById(newStudentId)).thenThrow(feignNotFound);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.update(enrollmentId, enrollmentRequest))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Estudiante no encontrado con el ID: " + newStudentId);
@@ -1092,9 +1005,7 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void update_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -1132,8 +1043,7 @@ public class EnrollmentServiceImplTest {
         when(studentClient.findById(studentId)).thenReturn(student);
         when(courseClient.findById(newCourseId)).thenThrow(feignNotFound);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.update(enrollmentId, enrollmentRequest))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + newCourseId);
@@ -1150,14 +1060,10 @@ public class EnrollmentServiceImplTest {
         verifyNoInteractions(enrollmentMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar la inscripción cuando exista")
     void delete_ShouldDeleteEnrollment_WhenEnrollmentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         Enrollment existingEnrollment = new Enrollment();
@@ -1167,8 +1073,7 @@ public class EnrollmentServiceImplTest {
 
         when(enrollmentRepository.findById(enrollmentId)).thenReturn(Optional.of(existingEnrollment));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatNoException()
                 .isThrownBy(() -> enrollmentService.delete(enrollmentId));
 
@@ -1180,15 +1085,12 @@ public class EnrollmentServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando la inscripción no exista")
     void delete_ShouldThrowResourceNotFoundException_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         when(enrollmentRepository.findById(enrollmentId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentService.delete(enrollmentId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Inscripción no encontrada con el ID: " + enrollmentId);

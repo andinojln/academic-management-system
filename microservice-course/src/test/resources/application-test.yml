@@ -1,4 +1,3 @@
-# Los Tests de Integración (Data) usarán H2 en memoria
 spring:
   application:
     name: microservice-course
