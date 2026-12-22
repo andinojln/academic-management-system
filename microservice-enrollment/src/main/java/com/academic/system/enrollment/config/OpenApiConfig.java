@@ -23,7 +23,6 @@ public class OpenApiConfig {
                         .title("API del Microservicio de Inscripciones")
                         .version("1.0")
                         .description("Documentación de los endpoints para la gestión " +
-                                "de inscripciones del Sistema Académico.")
-                );
+                                "de inscripciones del Sistema Académico."));
     }
 }

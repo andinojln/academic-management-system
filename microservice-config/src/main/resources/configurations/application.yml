@@ -1,5 +1,3 @@
-# Los demas archivos (.yml) de la carpeta (configurations) compartiran esta configuracion
-# global, menos el (eureka-server.yml), ya que no debe registrarse en Eureka
 eureka:
   client:
     service-url:
@@ -8,3 +6,7 @@ eureka:
     hostname: localhost
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${server.port}:${random.value}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000}

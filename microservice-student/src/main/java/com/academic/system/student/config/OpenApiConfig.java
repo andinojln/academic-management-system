@@ -23,7 +23,6 @@ public class OpenApiConfig {
                         .title("API del Microservicio de Estudiantes")
                         .version("1.0")
                         .description("Documentación de los endpoints para la gestión " +
-                                "de estudiantes del Sistema Académico.")
-                );
+                                "de estudiantes del Sistema Académico."));
     }
 }

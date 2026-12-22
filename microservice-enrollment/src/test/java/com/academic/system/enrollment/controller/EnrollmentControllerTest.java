@@ -13,16 +13,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(EnrollmentController.class)
+@ActiveProfiles("test")
 public class EnrollmentControllerTest {
 
     @Autowired
@@ -34,14 +38,12 @@ public class EnrollmentControllerTest {
     @MockBean
     private EnrollmentService enrollmentService;
 
-    // ===== Patrón utilizado para los Tests de Integración (Controller): Given_When_Then ===== //
-
     @Test
-    @DisplayName("GET /api/enrollments/{id} - Debe retornar (200 OK) y la inscripción cuando exista")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/{id} - Debe retornar (200 OK) " +
+            "y la inscripción cuando exista")
     void findById_ShouldReturn200_WhenEnrollmentExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -71,8 +73,7 @@ public class EnrollmentControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(expectedEnrollment);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/{id}", enrollmentId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -83,15 +84,14 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/enrollments/{id} - Debe retornar (400 BAD REQUEST) cuando el ID no sea númerico")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/{id} - Debe retornar (400 BAD REQUEST) " +
+            "cuando el ID no sea númerico")
     void findById_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/{id}", invalidId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
@@ -100,19 +100,18 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/enrollments/{id} - Debe retornar (404 NOT FOUND) cuando la inscripción no exista")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/{id} - Debe retornar (404 NOT FOUND) " +
+            "cuando la inscripción no exista")
     void findById_ShouldReturn404_WhenEnrollmentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         when(enrollmentService.findById(enrollmentId))
                 .thenThrow(new ResourceNotFoundException(
                         "Inscripción no encontrada con el ID: " + enrollmentId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/{id}", enrollmentId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -123,15 +122,12 @@ public class EnrollmentControllerTest {
         verify(enrollmentService, times(1)).findById(enrollmentId);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar (200 OK) y " +
-            "la lista de inscripciones cuando el estudiante y los cursos existan")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar (200 OK) " +
+            "y la lista de inscripciones cuando el estudiante y los cursos existan")
     void findAllByStudentId_ShouldReturn200_WhenStudentAndCoursesExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -163,8 +159,7 @@ public class EnrollmentControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(expectedEnrollments);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/student/{studentId}", studentId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -175,12 +170,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar (200 OK) "+
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar (200 OK) " +
             "y la lista vacía cuando no existan inscripciones para el estudiante")
     void findAllByStudentId_ShouldReturn200_WhenNoEnrollmentsExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
         List<EnrollmentDTO> emptyEnrollments = List.of();
 
@@ -188,8 +182,7 @@ public class EnrollmentControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(emptyEnrollments);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/student/{studentId}", studentId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -200,16 +193,14 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar " +
             "(400 BAD REQUEST) cuando el ID no sea numérico")
     void findAllByStudentId_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/student/{studentId}", invalidId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
@@ -218,20 +209,18 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/enrollments/student/{studentId} - Debe retornar " +
             "(404 NOT FOUND) cuando el estudiante no exista")
     void findAllByStudentId_ShouldReturn404_WhenStudentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 1L;
 
         when(enrollmentService.findAllByStudentId(studentId))
                 .thenThrow(new ResourceNotFoundException(
                         "Estudiante no encontrado con el ID: " + studentId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/student/{studentId}", studentId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -242,15 +231,12 @@ public class EnrollmentControllerTest {
         verify(enrollmentService, times(1)).findAllByStudentId(studentId);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("GET /api/enrollments/course/{courseId} - Debe retornar (200 OK) y " +
-            "la lista de inscripciones cuando el curso y los estudiantes existan")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/enrollments/course/{courseId} - Debe retornar (200 OK) " +
+            "y la lista de inscripciones cuando el curso y los estudiantes existan")
     void findAllByCourseId_ShouldReturn200_WhenCourseAndStudentsExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -282,8 +268,7 @@ public class EnrollmentControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(expectedEnrollments);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/course/{courseId}", courseId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -294,12 +279,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/enrollments/course/{courseId} - Debe retornar (200 OK) " +
             "y la lista vacía cuando no existan inscripciones para el curso")
     void findAllByCourseId_ShouldReturn200_WhenNoEnrollmentsExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 20L;
         List<EnrollmentDTO> emptyEnrollments = List.of();
 
@@ -307,8 +291,7 @@ public class EnrollmentControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(emptyEnrollments);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/course/{courseId}", courseId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -319,16 +302,14 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/enrollments/course/{courseId} - Debe retornar " +
             "(400 BAD REQUEST) cuando el ID no sea numérico")
     void findAllByCourseId_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/course/{courseId}", invalidId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
@@ -337,20 +318,18 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/enrollments/course/{courseId} - Debe retornar " +
             "(404 NOT FOUND) cuando el curso no exista")
     void findAllByCourseId_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 20L;
 
         when(enrollmentService.findAllByCourseId(courseId))
                 .thenThrow(new ResourceNotFoundException(
                         "Curso no encontrado con el ID: " + courseId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/enrollments/course/{courseId}", courseId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -361,15 +340,12 @@ public class EnrollmentControllerTest {
         verify(enrollmentService, times(1)).findAllByCourseId(courseId);
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/enrollments - Debe retornar (201 CREATED) " +
             "y la inscripción creada cuando la petición sea válida")
     void save_ShouldReturn201_WhenRequestIsValid() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -395,7 +371,6 @@ public class EnrollmentControllerTest {
                 courseId,
                 null);
 
-        // DTO retornado por el service con el ID y datos enriquecidos
         EnrollmentDTO savedEnrollment = new EnrollmentDTO(
                 enrollmentId,
                 enrollmentDate,
@@ -409,9 +384,9 @@ public class EnrollmentControllerTest {
         String requestJson = objectMapper.writeValueAsString(inputEnrollment);
         String expectedJson = objectMapper.writeValueAsString(savedEnrollment);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/enrollments")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -423,13 +398,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/enrollments - Debe retornar (400 BAD REQUEST) " +
             "cuando la petición no cumpla las validaciones")
     void save_ShouldReturn400_WhenRequestIsInvalid() throws Exception {
-
-        // ===== GIVEN ===== //
-
-        // DTO inválido (se omiten IDs obligatorios como studentId o courseId)
+        // GIVEN
         EnrollmentDTO invalidInputEnrollment = new EnrollmentDTO(
                 null,
                 null,
@@ -438,10 +411,9 @@ public class EnrollmentControllerTest {
                 null,
                 null);
 
-        // ===== WHEN & THEN ===== //
-
-        // @Valid interrumpe antes de invocar al servicio
+        // WHEN & THEN
         mockMvc.perform(post("/api/enrollments")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidInputEnrollment)))
@@ -451,11 +423,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/enrollments - Debe retornar (404 NOT FOUND) cuando el estudiante no exista")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/enrollments - Debe retornar (404 NOT FOUND) " +
+            "cuando el estudiante no exista")
     void save_ShouldReturn404_WhenStudentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
 
@@ -471,9 +443,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ResourceNotFoundException(
                         "Estudiante no encontrado con el ID: " + studentId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/enrollments")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -486,11 +458,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/enrollments - Debe retornar (404 NOT FOUND) cuando el curso no exista")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/enrollments - Debe retornar (404 NOT FOUND) " +
+            "cuando el curso no exista")
     void save_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
 
@@ -500,15 +472,15 @@ public class EnrollmentControllerTest {
                 studentId,
                 null,
                 courseId,
-                null
-        );
+                null);
 
         when(enrollmentService.save(any(EnrollmentDTO.class)))
                 .thenThrow(new ResourceNotFoundException(
                         "Curso no encontrado con el ID: " + courseId));
 
-        // ===== WHEN & THEN ===== //
+        // WHEN & THEN
         mockMvc.perform(post("/api/enrollments")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -521,12 +493,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/enrollments - Debe retornar (409 CONFLICT) " +
             "cuando el estudiante ya esté inscrito en el curso")
     void save_ShouldReturn409_WhenEnrollmentAlreadyExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long studentId = 10L;
         Long courseId = 20L;
 
@@ -542,9 +513,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ConflictException(
                         "El estudiante ya está inscrito en el curso"));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/enrollments")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -556,15 +527,12 @@ public class EnrollmentControllerTest {
         verify(enrollmentService, times(1)).save(any(EnrollmentDTO.class));
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("PUT /api/enrollments/{id} - Debe retornar (200 OK) y " +
-            "la inscripción actualizada cuando la petición sea válida")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/enrollments/{id} - Debe retornar (200 OK) y la " +
+            "inscripción actualizada cuando la petición sea válida")
     void update_ShouldReturn200_WhenRequestIsValid() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         LocalDateTime enrollmentDate = LocalDateTime.of(
                 2026, 3, 30, 10, 15, 30);
@@ -604,9 +572,9 @@ public class EnrollmentControllerTest {
         String requestJson = objectMapper.writeValueAsString(inputEnrollment);
         String expectedJson = objectMapper.writeValueAsString(updatedEnrollment);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -619,12 +587,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/enrollments/{id} - Debe retornar (400 BAD REQUEST) " +
             "cuando la petición no cumpla las validaciones")
     void update_ShouldReturn400_WhenRequestIsInvalid() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         EnrollmentDTO invalidInputEnrollment = new EnrollmentDTO(
@@ -635,9 +602,9 @@ public class EnrollmentControllerTest {
                 null,
                 null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidInputEnrollment)))
@@ -647,12 +614,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/enrollments/{id} - Debe retornar (400 BAD REQUEST) " +
             "cuando el ID no sea numérico")
     void update_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
         EnrollmentDTO inputEnrollment = new EnrollmentDTO(
@@ -663,9 +629,9 @@ public class EnrollmentControllerTest {
                 20L,
                 null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", invalidId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -675,12 +641,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/enrollments/{id} - Debe retornar (404 NOT FOUND) " +
             "cuando la inscripción no exista")
     void update_ShouldReturn404_WhenEnrollmentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         Long studentId = 10L;
         Long courseId = 20L;
@@ -697,9 +662,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ResourceNotFoundException(
                         "Inscripción no encontrada con el ID: " + enrollmentId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -713,12 +678,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/enrollments/{id} - Debe retornar (404 NOT FOUND) " +
             "cuando el estudiante no exista")
     void update_ShouldReturn404_WhenStudentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         Long studentId = 10L;
         Long courseId = 20L;
@@ -735,9 +699,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ResourceNotFoundException(
                         "Estudiante no encontrado con el ID: " + studentId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -751,11 +715,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /api/enrollments/{id} - Debe retornar (404 NOT FOUND) cuando el curso no exista")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/enrollments/{id} - Debe retornar (404 NOT FOUND) " +
+            "cuando el curso no exista")
     void update_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         Long studentId = 10L;
         Long courseId = 20L;
@@ -772,9 +736,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ResourceNotFoundException(
                         "Curso no encontrado con el ID: " + courseId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -788,12 +752,11 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/enrollments/{id} - Debe retornar (409 CONFLICT) " +
             "cuando el estudiante ya esté inscrito en el curso")
     void update_ShouldReturn409_WhenEnrollmentAlreadyExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
         Long studentId = 10L;
         Long courseId = 20L;
@@ -810,9 +773,9 @@ public class EnrollmentControllerTest {
                 .thenThrow(new ConflictException(
                         "El estudiante ya está inscrito en el curso"));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputEnrollment)))
@@ -825,37 +788,33 @@ public class EnrollmentControllerTest {
                 .update(eq(enrollmentId), any(EnrollmentDTO.class));
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/enrollments/{id} - Debe retornar (204 NO CONTENT) " +
             "y eliminar la inscripción cuando exista")
     void delete_ShouldReturn204_WhenEnrollmentExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
-        // ===== WHEN & THEN ===== //
-
-        mockMvc.perform(delete("/api/enrollments/{id}", enrollmentId))
+        // WHEN & THEN
+        mockMvc.perform(delete("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(enrollmentService, times(1)).delete(enrollmentId);
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/enrollments/{id} - Debe retornar " +
             "(400 BAD REQUEST) cuando el ID no sea numérico")
     void delete_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(delete("/api/enrollments/{id}", invalidId)
+                        .with(csrf())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
@@ -863,20 +822,19 @@ public class EnrollmentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/enrollments/{id} - Debe retornar " +
             "(404 NOT FOUND) cuando la inscripción no exista")
     void delete_ShouldReturn404_WhenEnrollmentDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrollmentId = 1L;
 
         doThrow(new ResourceNotFoundException("Inscripción no encontrada con el ID: " + enrollmentId))
                 .when(enrollmentService).delete(enrollmentId);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(delete("/api/enrollments/{id}", enrollmentId)
+                        .with(csrf())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))

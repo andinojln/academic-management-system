@@ -26,14 +26,10 @@ public class CourseRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
 
-    // ===== Patrón utilizado para los Tests de Integración (Data): Given_When_Then ===== //
-
     @Test
     @DisplayName("Debe retornar todos los cursos cuando existan registros")
     void findAll_ShouldReturnAllCourses_WhenRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course1 = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -48,12 +44,10 @@ public class CourseRepositoryTest {
         entityManager.persistAndFlush(course2);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Course> courses = courseRepository.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(courses)
                 .isNotNull()
                 .hasSize(2)
@@ -64,28 +58,21 @@ public class CourseRepositoryTest {
     @Test
     @DisplayName("Debe retornar una lista vacía cuando no existan registros")
     void findAll_ShouldReturnEmptyList_WhenNoRecordsExist() {
+        // GIVEN
 
-        // ===== GIVEN ===== //
-
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Course> courses = courseRepository.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(courses)
                 .isNotNull()
                 .isEmpty();
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar el curso en un Optional cuando exista")
     void findById_ShouldReturnCourse_WhenCourseExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -94,12 +81,10 @@ public class CourseRepositoryTest {
         Course savedCourse = entityManager.persistAndFlush(course);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Optional<Course> foundCourse = courseRepository.findById(savedCourse.getId());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundCourse)
                 .isPresent();
 
@@ -111,43 +96,34 @@ public class CourseRepositoryTest {
     @Test
     @DisplayName("Debe retornar un Optional vacío cuando el curso no exista")
     void findById_ShouldReturnEmptyOptional_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Optional<Course> foundCourse = courseRepository.findById(nonExistingId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundCourse).isEmpty();
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe guardar y retornar el curso cuando los campos requeridos estén presentes")
+    @DisplayName("Debe guardar y retornar el curso cuando " +
+            "los campos requeridos estén presentes")
     void save_ShouldSaveCourse_WhenRequiredFieldsArePresent() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
                 .build();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Course savedCourse = courseRepository.save(course);
         entityManager.flush();
         entityManager.clear();
 
         Course foundCourse = courseRepository.findById(savedCourse.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(savedCourse).isNotNull();
         assertThat(savedCourse.getId()).isNotNull();
 
@@ -157,26 +133,23 @@ public class CourseRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe guardar y retornar el curso cuando el profesor sea null (campo opcional)")
+    @DisplayName("Debe guardar y retornar el curso cuando " +
+            "el profesor sea null (campo opcional)")
     void save_ShouldSaveCourse_WhenTeacherIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher(null)
                 .build();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Course savedCourse = courseRepository.save(course);
         entityManager.flush();
         entityManager.clear();
 
         Course foundCourse = courseRepository.findById(savedCourse.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(savedCourse).isNotNull();
         assertThat(savedCourse.getId()).isNotNull();
 
@@ -186,30 +159,25 @@ public class CourseRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el nombre sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el nombre sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenNameIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course = Course.builder()
                 .name(null)
                 .teacher("Prof. Arnaldo")
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> courseRepository.saveAndFlush(course))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe actualizar y retornar el curso cuando los campos requeridos estén presentes")
+    @DisplayName("Debe actualizar y retornar el curso cuando " +
+            "los campos requeridos estén presentes")
     void update_ShouldUpdateCourse_WhenRequiredFieldsArePresent() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course existingCourse = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -221,16 +189,14 @@ public class CourseRepositoryTest {
         savedCourse.setName("updated__Microservicios con Spring Boot");
         savedCourse.setTeacher("updated__Prof. Arnaldo");
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Course updatedCourse = courseRepository.save(savedCourse);
         entityManager.flush();
         entityManager.clear();
 
         Course foundCourse = courseRepository.findById(updatedCourse.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(updatedCourse).isNotNull();
         assertThat(updatedCourse.getId()).isEqualTo(savedCourse.getId());
 
@@ -240,11 +206,10 @@ public class CourseRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe actualizar y retornar el curso cuando el profesor sea null (campo opcional)")
+    @DisplayName("Debe actualizar y retornar el curso cuando " +
+            "el profesor sea null (campo opcional)")
     void update_ShouldUpdateCourse_WhenTeacherIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course existingCourse = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -255,16 +220,14 @@ public class CourseRepositoryTest {
 
         savedCourse.setTeacher(null);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Course updatedCourse = courseRepository.save(savedCourse);
         entityManager.flush();
         entityManager.clear();
 
         Course foundCourse = courseRepository.findById(updatedCourse.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(updatedCourse).isNotNull();
         assertThat(updatedCourse.getTeacher()).isNull();
 
@@ -274,11 +237,10 @@ public class CourseRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el nombre sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el nombre sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenNameToUpdateIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course existingCourse = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -289,20 +251,15 @@ public class CourseRepositoryTest {
 
         savedCourse.setName(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> courseRepository.saveAndFlush(savedCourse))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar el curso cuando exista")
     void delete_ShouldDeleteCourse_WhenCourseExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course = Course.builder()
                 .name("Microservicios con Spring Boot")
                 .teacher("Prof. Arnaldo")
@@ -311,25 +268,22 @@ public class CourseRepositoryTest {
         Course savedCourse = entityManager.persistAndFlush(course);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         courseRepository.deleteById(savedCourse.getId());
         entityManager.flush();
         entityManager.clear();
 
         Optional<Course> deletedCourse = courseRepository.findById(savedCourse.getId());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(deletedCourse).isEmpty();
     }
 
     @Test
-    @DisplayName("No debe lanzar excepción ni eliminar registros existentes cuando el curso no exista")
+    @DisplayName("No debe lanzar excepción ni eliminar registros " +
+            "existentes cuando el curso no exista")
     void delete_ShouldDoNothing_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
         Course existingCourse = Course.builder()
@@ -340,14 +294,12 @@ public class CourseRepositoryTest {
         entityManager.persistAndFlush(existingCourse);
         entityManager.clear();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatCode(() -> courseRepository.deleteById(nonExistingId))
                 .doesNotThrowAnyException();
 
         entityManager.flush();
 
-        // Verifica que los registros existentes en la tabla permanezcan intactos
         assertThat(courseRepository.count()).isEqualTo(1);
     }
 }

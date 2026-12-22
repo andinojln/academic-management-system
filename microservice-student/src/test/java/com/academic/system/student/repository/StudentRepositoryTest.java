@@ -26,14 +26,10 @@ public class StudentRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
 
-    // ===== Patrón utilizado para los Tests de Integración (Data): Given_When_Then ===== //
-
     @Test
     @DisplayName("Debe retornar todos los estudiantes cuando existan registros")
     void findAll_ShouldReturnAllStudents_WhenRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student1 = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -48,14 +44,12 @@ public class StudentRepositoryTest {
 
         entityManager.persistAndFlush(student1);
         entityManager.persistAndFlush(student2);
-        entityManager.clear(); // Limpia el caché del EntityManager
+        entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Student> students = studentRepository.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(students)
                 .isNotNull()
                 .hasSize(2)
@@ -66,28 +60,21 @@ public class StudentRepositoryTest {
     @Test
     @DisplayName("Debe retornar una lista vacía cuando no existan registros")
     void findAll_ShouldReturnEmptyList_WhenNoRecordsExist() {
+        // GIVEN
 
-        // ===== GIVEN ===== //
-
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Student> students = studentRepository.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(students)
                 .isNotNull()
                 .isEmpty();
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar el estudiante en un Optional cuando exista")
     void findById_ShouldReturnStudent_WhenStudentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -97,12 +84,10 @@ public class StudentRepositoryTest {
         Student savedStudent = entityManager.persistAndFlush(student);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Optional<Student> foundStudent = studentRepository.findById(savedStudent.getId());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundStudent)
                 .isPresent();
 
@@ -114,46 +99,37 @@ public class StudentRepositoryTest {
     @Test
     @DisplayName("Debe retornar un Optional vacío cuando el estudiante no exista")
     void findById_ShouldReturnEmptyOptional_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Optional<Student> foundStudent = studentRepository.findById(nonExistingId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundStudent).isEmpty();
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe guardar y retornar el estudiante cuando el email no esté registrado")
+    @DisplayName("Debe guardar y retornar el estudiante " +
+            "cuando el email no esté registrado")
     void save_ShouldSaveStudent_WhenEmailIsNotRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
                 .email("s.rossi@academia.com")
                 .build();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Student savedStudent = studentRepository.save(student);
-        entityManager.flush(); // Fuerza a H2 a ejecutar el INSERT
-        entityManager.clear(); // Limpia el caché de primer nivel
+        entityManager.flush();
+        entityManager.clear();
 
         Student foundStudent = studentRepository.findById(savedStudent.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(savedStudent).isNotNull();
-        assertThat(savedStudent.getId()).isNotNull(); // Verifica que la DB le generó un ID
+        assertThat(savedStudent.getId()).isNotNull();
 
         assertThat(foundStudent)
                 .usingRecursiveComparison()
@@ -161,55 +137,49 @@ public class StudentRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el nombre sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el nombre sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenNameIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name(null)
                 .lastName("Rossi")
                 .email("s.rossi@academia.com")
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el apellido sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el apellido sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenLastNameIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName(null)
                 .email("s.rossi@academia.com")
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el email sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el email sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenEmailIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
                 .email(null)
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -218,9 +188,7 @@ public class StudentRepositoryTest {
     @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
             "al guardar cuando el email ya esté registrado")
     void save_ShouldThrowDataIntegrityViolationException_WhenEmailIsAlreadyRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student1 = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -235,20 +203,16 @@ public class StudentRepositoryTest {
                 .email("s.rossi@academia.com")
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
-        assertThatThrownBy(() -> studentRepository.saveAndFlush(student2)) // Acción esperada a fallar
+        // WHEN & THEN
+        assertThatThrownBy(() -> studentRepository.saveAndFlush(student2))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe actualizar y retornar el estudiante cuando el email no esté registrado")
+    @DisplayName("Debe actualizar y retornar el estudiante " +
+            "cuando el email no esté registrado")
     void update_ShouldUpdateStudent_WhenEmailIsNotRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student existingStudent = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -262,17 +226,14 @@ public class StudentRepositoryTest {
         savedStudent.setLastName("updated__Rossi");
         savedStudent.setEmail("updated__s.rossi@academia.com");
 
-        // ===== WHEN ===== //
-
-        // Al tener ID, JPA ejecuta un UPDATE en vez de INSERT
+        // WHEN
         Student updatedStudent = studentRepository.save(savedStudent);
         entityManager.flush();
         entityManager.clear();
 
         Student foundStudent = studentRepository.findById(savedStudent.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(updatedStudent).isNotNull();
         assertThat(updatedStudent.getId()).isEqualTo(savedStudent.getId());
 
@@ -282,11 +243,10 @@ public class StudentRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el nombre sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el nombre sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenNameToUpdateIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -298,18 +258,16 @@ public class StudentRepositoryTest {
 
         savedStudent.setName(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el apellido sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el apellido sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenLastNameToUpdateIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -321,18 +279,16 @@ public class StudentRepositoryTest {
 
         savedStudent.setLastName(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el email sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el email sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenEmailToUpdateIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -344,8 +300,7 @@ public class StudentRepositoryTest {
 
         savedStudent.setEmail(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(student))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -354,9 +309,7 @@ public class StudentRepositoryTest {
     @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
             "al actualizar cuando el email ya esté registrado")
     void update_ShouldThrowDataIntegrityViolationException_WhenEmailToUpdateIsAlreadyRegistered() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student1 = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -375,20 +328,15 @@ public class StudentRepositoryTest {
 
         savedStudent2.setEmail("s.rossi@academia.com");
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> studentRepository.saveAndFlush(savedStudent2))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar el estudiante cuando exista")
     void delete_ShouldDeleteStudent_WhenStudentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -398,26 +346,22 @@ public class StudentRepositoryTest {
         Student savedStudent = entityManager.persistAndFlush(student);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         studentRepository.deleteById(savedStudent.getId());
-        entityManager.flush(); // Fuerza la ejecución inmediata de SQL DELETE
-        entityManager.clear(); // Limpia nuevamente antes de verificar la consulta
+        entityManager.flush();
+        entityManager.clear();
 
-        // Verifica que al buscar el ID en H2, devuelva un Optional vacío
         Optional<Student> deletedStudent = studentRepository.findById(savedStudent.getId());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(deletedStudent).isEmpty();
     }
 
     @Test
-    @DisplayName("No debe lanzar excepción ni eliminar registros existentes cuando el estudiante no exista")
+    @DisplayName("No debe lanzar excepción ni eliminar registros " +
+            "existentes cuando el estudiante no exista")
     void delete_ShouldDoNothing_WhenStudentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
         Student existingStudent = Student.builder()
@@ -429,25 +373,18 @@ public class StudentRepositoryTest {
         entityManager.persistAndFlush(existingStudent);
         entityManager.clear();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatCode(() -> studentRepository.deleteById(nonExistingId))
                 .doesNotThrowAnyException();
 
         entityManager.flush();
-
-        // Verifica que los registros existentes en la tabla permanezcan intactos
         assertThat(studentRepository.count()).isEqualTo(1);
     }
-
-    // ====================================== //
 
     @Test
     @DisplayName("Debe retornar (true) cuando el email exista")
     void existsByEmail_ShouldReturnTrue_WhenEmailExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Student student = Student.builder()
                 .name("Santiago")
                 .lastName("Rossi")
@@ -457,30 +394,23 @@ public class StudentRepositoryTest {
         entityManager.persistAndFlush(student);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
-        // Consulta si el email existe mediante el custom method
+        // WHEN
         boolean exists = studentRepository.existsByEmail(student.getEmail());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isTrue();
     }
 
     @Test
     @DisplayName("Debe retornar (false) cuando el email no exista")
     void existsByEmail_ShouldReturnFalse_WhenEmailDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String nonExistingEmail = "not.exists@academia.com";
 
-        // ===== WHEN ===== //
-
+        // WHEN
         boolean exists = studentRepository.existsByEmail(nonExistingEmail);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isFalse();
     }
 }

@@ -30,7 +30,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional(readOnly = true)
     public EnrollmentDTO findById(Long id) {
-
         Enrollment enrollment = findEnrollmentOrThrow(id);
         StudentDTO student = fetchStudentSafely(enrollment.getStudentId());
         CourseDTO course = fetchCourseSafely(enrollment.getCourseId());
@@ -44,7 +43,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentDTO> findAllByStudentId(Long studentId) {
-
         StudentDTO student = validateAndFetchStudent(studentId);
 
         List<Enrollment> enrollments = enrollmentRepository.findAllByStudentId(studentId);
@@ -59,7 +57,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentDTO> findAllByCourseId(Long courseId) {
-
         CourseDTO course = validateAndFetchCourse(courseId);
 
         List<Enrollment> enrollments = enrollmentRepository.findAllByCourseId(courseId);
@@ -73,7 +70,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional
     public EnrollmentDTO save(EnrollmentDTO enrollmentRequest) {
-
         validateEnrollment(enrollmentRequest.studentId(), enrollmentRequest.courseId());
 
         StudentDTO student = validateAndFetchStudent(enrollmentRequest.studentId());
@@ -88,7 +84,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional
     public EnrollmentDTO update(Long id, EnrollmentDTO enrollmentRequest) {
-
         Enrollment enrollment = findEnrollmentOrThrow(id);
 
         validateDuplicateOnUpdate(enrollment, enrollmentRequest);
@@ -106,22 +101,19 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional
     public void delete(Long id) {
-
         findEnrollmentOrThrow(id);
         enrollmentRepository.deleteById(id);
     }
 
-    // ===== MÉTODOS AUXILIARES PRIVADOS (CLEAN CODE & SRP) ===== //
+    // ========== //
 
     private Enrollment findEnrollmentOrThrow(Long id) {
-
         return enrollmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Inscripción no encontrada con el ID: " + id));
     }
 
     private StudentDTO fetchStudentSafely(Long studentId) {
-
         try {
             return studentClient.findById(studentId);
         } catch (FeignException.NotFound e) {
@@ -129,21 +121,18 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     studentId,
                     "Estudiante no disponible",
                     "",
-                    ""
-            );
+                    "");
         }
     }
 
     private CourseDTO fetchCourseSafely(Long courseId) {
-
         try {
             return courseClient.findById(courseId);
         } catch (FeignException.NotFound e) {
             return new CourseDTO(
                     courseId,
                     "Curso no disponible",
-                    ""
-            );
+                    "");
         }
     }
 
@@ -151,28 +140,25 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             Enrollment enrollment,
             StudentDTO student,
             CourseDTO course) {
-
         return new EnrollmentDTO(
                 enrollment.getId(),
                 enrollment.getEnrollmentDate(),
                 enrollment.getStudentId(),
                 student,
                 enrollment.getCourseId(),
-                course
-        );
+                course);
     }
 
     private StudentDTO validateAndFetchStudent(Long studentId) {
-
         try {
             return studentClient.findById(studentId);
         } catch (FeignException.NotFound error) {
-            throw new ResourceNotFoundException("Estudiante no encontrado con el ID: " + studentId);
+            throw new ResourceNotFoundException(
+                    "Estudiante no encontrado con el ID: " + studentId);
         }
     }
 
     private CourseDTO validateAndFetchCourse(Long courseId) {
-
         try {
             return courseClient.findById(courseId);
         } catch (FeignException.NotFound error) {
@@ -181,14 +167,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     private void validateEnrollment(Long studentId, Long courseId) {
-
         if (enrollmentRepository.existsByStudentIdAndCourseId(studentId, courseId)) {
             throw new ConflictException("El estudiante ya está inscrito en el curso");
         }
     }
 
-    private void validateDuplicateOnUpdate(Enrollment enrollment, EnrollmentDTO enrollmentRequest) {
-
+    private void validateDuplicateOnUpdate(
+            Enrollment enrollment,
+            EnrollmentDTO enrollmentRequest) {
         boolean studentChanged = !enrollment.getStudentId().equals(enrollmentRequest.studentId());
         boolean courseChanged = !enrollment.getCourseId().equals(enrollmentRequest.courseId());
 
@@ -197,12 +183,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                         enrollmentRequest.studentId(),
                         enrollmentRequest.courseId()
                 )) {
-            throw new ConflictException("Ya existe una inscripción para el estudiante en este curso");
+            throw new ConflictException(
+                    "Ya existe una inscripción para el estudiante en este curso");
         }
     }
 
-    private EnrollmentDTO mapToEnrollmentDTOWithStudent(Enrollment enrollment, StudentDTO student) {
-
+    private EnrollmentDTO mapToEnrollmentDTOWithStudent(
+            Enrollment enrollment,
+            StudentDTO student) {
         CourseDTO course = fetchCourseSafely(enrollment.getCourseId());
 
         return new EnrollmentDTO(
@@ -211,12 +199,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 enrollment.getStudentId(),
                 student,
                 enrollment.getCourseId(),
-                course
-        );
+                course);
     }
 
-    private EnrollmentDTO mapToEnrollmentDTOWithCourse(Enrollment enrollment, CourseDTO course) {
-
+    private EnrollmentDTO mapToEnrollmentDTOWithCourse(
+            Enrollment enrollment,
+            CourseDTO course) {
         StudentDTO student = fetchStudentSafely(enrollment.getStudentId());
 
         return new EnrollmentDTO(
@@ -225,7 +213,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 enrollment.getStudentId(),
                 student,
                 enrollment.getCourseId(),
-                course
-        );
+                course);
     }
 }

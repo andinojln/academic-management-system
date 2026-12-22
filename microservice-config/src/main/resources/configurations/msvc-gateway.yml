@@ -6,22 +6,33 @@ spring:
     gateway:
       discovery:
         locator:
-          enabled: true
+          enabled: false
       routes:
         - id: msvc-student
           uri: lb://MSVC-STUDENT
           predicates:
             - Path=/api/students/**, /v3/api-docs/msvc-student/**
+          filters:
+            - AuthenticationFilter
 
         - id: msvc-course
           uri: lb://MSVC-COURSE
           predicates:
             - Path=/api/courses/**, /v3/api-docs/msvc-course/**
+          filters:
+            - AuthenticationFilter
 
         - id: msvc-enrollment
           uri: lb://MSVC-ENROLLMENT
           predicates:
             - Path=/api/enrollments/**, /v3/api-docs/msvc-enrollment/**
+          filters:
+            - AuthenticationFilter
+
+        - id: msvc-auth
+          uri: lb://MSVC-AUTH
+          predicates:
+            - Path=/api/auth/**, /v3/api-docs/msvc-auth/**
 
 springdoc:
   swagger-ui:
@@ -32,3 +43,5 @@ springdoc:
         url: /v3/api-docs/msvc-course
       - name: Microservicio Inscripciones
         url: /v3/api-docs/msvc-enrollment
+      - name: Microservicio Autenticación
+        url: /v3/api-docs/msvc-auth

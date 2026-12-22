@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 public class CourseServiceImplTest {
 
     @Mock
@@ -31,14 +33,10 @@ public class CourseServiceImplTest {
     @InjectMocks
     private CourseServiceImpl courseService;
 
-    // ===== Patrón utilizado para los Tests Unitarios (Service): Given_When_Then ===== //
-
     @Test
     @DisplayName("Debe retornar la lista de cursos cuando existan registros")
     void findAll_ShouldReturnCoursesList_WhenRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Course course1 = new Course();
         course1.setId(1L);
         course1.setName("Microservicios con Spring Boot");
@@ -66,12 +64,10 @@ public class CourseServiceImplTest {
         when(courseRepository.findAll()).thenReturn(courses);
         when(courseMapper.toDTOList(courses)).thenReturn(expectedCourses);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<CourseDTO> coursesResult = courseService.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(coursesResult)
                 .isNotNull()
                 .hasSize(2)
@@ -84,20 +80,16 @@ public class CourseServiceImplTest {
     @Test
     @DisplayName("Debe retornar la lista vacía cuando no existan registros")
     void findAll_ShouldReturnEmptyList_WhenNoRecordsExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         List<Course> emptyList = List.of();
 
         when(courseRepository.findAll()).thenReturn(emptyList);
         when(courseMapper.toDTOList(emptyList)).thenReturn(List.of());
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<CourseDTO> coursesResult = courseService.findAll();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(coursesResult)
                 .isNotNull()
                 .isEmpty();
@@ -106,14 +98,10 @@ public class CourseServiceImplTest {
         verify(courseMapper, times(1)).toDTOList(emptyList);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe retornar el curso cuando exista")
     void findById_ShouldReturnCourse_WhenCourseExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         Course course = new Course();
@@ -129,12 +117,10 @@ public class CourseServiceImplTest {
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(course));
         when(courseMapper.toDTO(course)).thenReturn(expectedCourse);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         CourseDTO courseResult = courseService.findById(courseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(courseResult)
                 .isNotNull()
                 .isEqualTo(expectedCourse);
@@ -146,15 +132,12 @@ public class CourseServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void findById_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> courseService.findById(courseId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + courseId);
@@ -163,14 +146,10 @@ public class CourseServiceImplTest {
         verifyNoInteractions(courseMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe guardar y retornar el curso")
     void save_ShouldReturnCourse() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         CourseDTO inputCourse = new CourseDTO(
                 null,
                 "Microservicios con Spring Boot",
@@ -194,12 +173,10 @@ public class CourseServiceImplTest {
         when(courseRepository.save(courseToSave)).thenReturn(savedCourse);
         when(courseMapper.toDTO(savedCourse)).thenReturn(expectedCourse);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         CourseDTO courseResult = courseService.save(inputCourse);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(courseResult)
                 .isNotNull()
                 .isEqualTo(expectedCourse);
@@ -209,14 +186,10 @@ public class CourseServiceImplTest {
         verify(courseMapper, times(1)).toDTO(savedCourse);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe actualizar y retornar el curso cuando exista")
     void update_ShouldReturnCourse_WhenCourseExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         Course existingCourse = new Course();
@@ -238,12 +211,10 @@ public class CourseServiceImplTest {
         when(courseRepository.save(existingCourse)).thenReturn(existingCourse);
         when(courseMapper.toDTO(existingCourse)).thenReturn(expectedCourse);
 
-        // ===== WHEN ===== //
-
+        // WHEN
         CourseDTO courseResult = courseService.update(courseId, inputCourse);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(courseResult)
                 .isNotNull()
                 .isEqualTo(expectedCourse);
@@ -259,9 +230,7 @@ public class CourseServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void update_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO inputCourse = new CourseDTO(
@@ -271,8 +240,7 @@ public class CourseServiceImplTest {
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.empty());
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> courseService.update(courseId, inputCourse))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + courseId);
@@ -282,20 +250,15 @@ public class CourseServiceImplTest {
         verifyNoInteractions(courseMapper);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar el curso cuando exista")
     void delete_ShouldDeleteCourse_WhenCourseExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         when(courseRepository.existsById(courseId)).thenReturn(true);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatNoException().isThrownBy(() -> courseService.delete(courseId));
 
         verify(courseRepository, times(1)).existsById(courseId);
@@ -306,15 +269,12 @@ public class CourseServiceImplTest {
     @Test
     @DisplayName("Debe lanzar (ResourceNotFoundException) cuando el curso no exista")
     void delete_ShouldThrowResourceNotFoundException_WhenCourseDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         when(courseRepository.existsById(courseId)).thenReturn(false);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> courseService.delete(courseId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Curso no encontrado con el ID: " + courseId);

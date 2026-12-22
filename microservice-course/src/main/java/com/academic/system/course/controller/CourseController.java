@@ -48,7 +48,6 @@ public class CourseController {
             )
     })
     public ResponseEntity<List<CourseDTO>> findAll() {
-
         List<CourseDTO> courses = courseService.findAll();
         return ResponseEntity.ok(courses);
     }
@@ -116,7 +115,6 @@ public class CourseController {
             )
     })
     public ResponseEntity<CourseDTO> save(@Valid @RequestBody CourseDTO course) {
-
         CourseDTO savedCourse = courseService.save(course);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCourse);
     }

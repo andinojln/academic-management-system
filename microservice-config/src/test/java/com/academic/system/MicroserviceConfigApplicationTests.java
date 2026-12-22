@@ -9,5 +9,4 @@ class MicroserviceConfigApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

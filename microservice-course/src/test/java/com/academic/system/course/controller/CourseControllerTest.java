@@ -10,15 +10,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(CourseController.class)
+@ActiveProfiles("test")
 public class CourseControllerTest {
 
     @Autowired
@@ -30,15 +34,12 @@ public class CourseControllerTest {
     @MockBean
     private CourseService courseService;
 
-    // ===== Patrón utilizado para los Tests de Integración (Controller): Given_When_Then ===== //
-
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/courses - Debe retornar (200 OK) y " +
             "la lista de cursos cuando existan registros")
     void findAll_ShouldReturn200_WhenRecordsExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         CourseDTO course = new CourseDTO(
                 1L,
                 "Microservicios con Spring Boot",
@@ -50,8 +51,7 @@ public class CourseControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(expectedCourses);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/courses")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -62,20 +62,18 @@ public class CourseControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/courses - Debe retornar (200 OK) " +
             "y la lista vacía cuando no existan registros")
     void findAll_ShouldReturn200_WhenNoRecordsExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         List<CourseDTO> emptyList = List.of();
 
         when(courseService.findAll()).thenReturn(emptyList);
 
         String expectedJson = objectMapper.writeValueAsString(emptyList);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/courses")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -85,14 +83,11 @@ public class CourseControllerTest {
         verify(courseService, times(1)).findAll();
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "USER")
     @DisplayName("GET /api/courses/{id} - Debe retornar (200 OK) y el curso cuando exista")
     void findById_ShouldReturn200_WhenCourseExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO course = new CourseDTO(
@@ -104,8 +99,7 @@ public class CourseControllerTest {
 
         String expectedJson = objectMapper.writeValueAsString(course);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/courses/{id}", courseId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -116,15 +110,14 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/courses/{id} - Debe retornar (400 BAD REQUEST) cuando el ID no sea numérico")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/courses/{id} - Debe retornar (400 BAD REQUEST) " +
+            "cuando el ID no sea numérico")
     void findById_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/courses/{id}", invalidId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
@@ -133,19 +126,18 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/courses/{id} - Debe retornar (404 NOT FOUND) cuando el curso no exista")
+    @WithMockUser(roles = "USER")
+    @DisplayName("GET /api/courses/{id} - Debe retornar (404 NOT FOUND) " +
+            "cuando el curso no exista")
     void findById_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         when(courseService.findById(courseId))
                 .thenThrow(new ResourceNotFoundException(
                         "Curso no encontrado con el ID: " + courseId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(get("/api/courses/{id}", courseId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -156,15 +148,12 @@ public class CourseControllerTest {
         verify(courseService, times(1)).findById(courseId);
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/courses - Debe retornar (201 CREATED) " +
             "y el curso creado cuando la petición sea válida")
     void save_ShouldReturn201_WhenRequestIsValid() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         CourseDTO inputCourse = new CourseDTO(
                 null,
                 "Microservicios con Spring Boot",
@@ -180,9 +169,9 @@ public class CourseControllerTest {
         String requestJson = objectMapper.writeValueAsString(inputCourse);
         String expectedJson = objectMapper.writeValueAsString(savedCourse);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/courses")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -194,12 +183,11 @@ public class CourseControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/courses - Debe retornar (201 CREATED) y el curso " +
             "creado cuando el profesor sea null (campo opcional)")
     void save_ShouldReturn201_WhenTeacherIsNull() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         CourseDTO inputCourse = new CourseDTO(
                 null,
                 "Microservicios con Spring Boot",
@@ -215,9 +203,9 @@ public class CourseControllerTest {
         String requestJson = objectMapper.writeValueAsString(inputCourse);
         String expectedJson = objectMapper.writeValueAsString(savedCourse);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/courses")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -229,19 +217,19 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/courses - Debe retornar (400 BAD REQUEST) cuando el nombre esté en blanco")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/courses - Debe retornar (400 BAD REQUEST) " +
+            "cuando el nombre esté en blanco")
     void save_ShouldReturn400_WhenNameIsBlank() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         CourseDTO invalidInputCourse = new CourseDTO(
                 null,
                 "  ",
                 "Prof. Arnaldo");
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(post("/api/courses")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidInputCourse)))
@@ -250,15 +238,12 @@ public class CourseControllerTest {
         verifyNoInteractions(courseService);
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/courses/{id} - Debe retornar (200 OK) y " +
             "el curso actualizado cuando la petición sea válida")
     void update_ShouldReturn200_WhenRequestIsValid() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO inputCourse = new CourseDTO(
@@ -277,9 +262,9 @@ public class CourseControllerTest {
         String requestJson = objectMapper.writeValueAsString(inputCourse);
         String expectedJson = objectMapper.writeValueAsString(updatedCourse);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/courses/{id}", courseId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(requestJson))
@@ -292,11 +277,11 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /api/courses/{id} - Debe retornar (400 BAD REQUEST) cuando el nombre esté en blanco")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/courses/{id} - Debe retornar (400 BAD REQUEST) " +
+            "cuando el nombre esté en blanco")
     void update_ShouldReturn400_WhenNameIsBlank() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO invalidInputCourse = new CourseDTO(
@@ -304,9 +289,9 @@ public class CourseControllerTest {
                 "  ",
                 "Prof. Arnaldo");
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/courses/{id}", courseId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidInputCourse)))
@@ -316,11 +301,11 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /api/courses/{id} - Debe retornar (400 BAD REQUEST) cuando el ID no sea numérico")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/courses/{id} - Debe retornar (400 BAD REQUEST) " +
+            "cuando el ID no sea numérico")
     void update_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
         CourseDTO inputCourse = new CourseDTO(
@@ -328,9 +313,9 @@ public class CourseControllerTest {
                 "Microservicios con Spring Boot",
                 "Prof. Arnaldo");
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/courses/{id}", invalidId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputCourse)))
@@ -340,11 +325,11 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /api/courses/{id} - Debe retornar (404 NOT FOUND) cuando el curso no exista")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/courses/{id} - Debe retornar (404 NOT FOUND) " +
+            "cuando el curso no exista")
     void update_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         CourseDTO inputCourse = new CourseDTO(
@@ -356,9 +341,9 @@ public class CourseControllerTest {
                 .thenThrow(new ResourceNotFoundException(
                         "Curso no encontrado con el ID: " + courseId));
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(put("/api/courses/{id}", courseId)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputCourse)))
@@ -371,36 +356,33 @@ public class CourseControllerTest {
                 .update(eq(courseId), any(CourseDTO.class));
     }
 
-    // ====================================== //
-
     @Test
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/courses/{id} - Debe retornar (204 NO CONTENT) " +
             "y eliminar el curso cuando exista")
     void delete_ShouldReturn204_WhenCourseExists() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
-        // ===== WHEN & THEN ===== //
-
-        mockMvc.perform(delete("/api/courses/{id}", courseId))
+        // WHEN & THEN
+        mockMvc.perform(delete("/api/courses/{id}", courseId)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(courseService, times(1)).delete(courseId);
     }
 
     @Test
-    @DisplayName("DELETE /api/courses/{id} - Debe retornar (400 BAD REQUEST) cuando el ID no sea numérico")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("DELETE /api/courses/{id} - Debe retornar (400 BAD REQUEST) " +
+            "cuando el ID no sea numérico")
     void delete_ShouldReturn400_WhenIdIsNotNumeric() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         String invalidId = "abc";
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(delete("/api/courses/{id}", invalidId)
+                        .with(csrf())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
 
@@ -408,19 +390,19 @@ public class CourseControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /api/courses/{id} - Debe retornar (404 NOT FOUND) cuando el curso no exista")
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("DELETE /api/courses/{id} - Debe retornar (404 NOT FOUND) " +
+            "cuando el curso no exista")
     void delete_ShouldReturn404_WhenCourseDoesNotExist() throws Exception {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long courseId = 1L;
 
         doThrow(new ResourceNotFoundException("Curso no encontrado con el ID: " + courseId))
                 .when(courseService).delete(courseId);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         mockMvc.perform(delete("/api/courses/{id}", courseId)
+                        .with(csrf())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))

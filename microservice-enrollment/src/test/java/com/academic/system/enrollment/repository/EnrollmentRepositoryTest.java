@@ -26,14 +26,10 @@ public class EnrollmentRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
 
-    // ===== Patrón utilizado para los Tests de Integración (Data): Given_When_Then ===== //
-
     @Test
     @DisplayName("Debe retornar la inscripción en un Optional cuando exista")
     void findById_ShouldReturnEnrollment_WhenEnrollmentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
@@ -42,12 +38,11 @@ public class EnrollmentRepositoryTest {
         Enrollment savedEnrollment = entityManager.persistAndFlush(enrollment);
         entityManager.clear();
 
-        // ===== WHEN ===== //
+        // WHEN
+        Optional<Enrollment> foundEnrollment = enrollmentRepository
+                .findById(savedEnrollment.getId());
 
-        Optional<Enrollment> foundEnrollment = enrollmentRepository.findById(savedEnrollment.getId());
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundEnrollment)
                 .isPresent();
 
@@ -59,43 +54,34 @@ public class EnrollmentRepositoryTest {
     @Test
     @DisplayName("Debe retornar un Optional vacío cuando la inscripción no exista")
     void findById_ShouldReturnEmptyOptional_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Optional<Enrollment> foundEnrollment = enrollmentRepository.findById(nonExistingId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(foundEnrollment).isEmpty();
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe guardar y retornar la inscripción cuando los campos requeridos estén presentes")
+    @DisplayName("Debe guardar y retornar la inscripción cuando " +
+            "los campos requeridos estén presentes")
     void save_ShouldSaveEnrollment_WhenRequiredFieldsArePresent() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
                 .build();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
         entityManager.flush();
         entityManager.clear();
 
         Enrollment foundEnrollment = enrollmentRepository.findById(savedEnrollment.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(savedEnrollment).isNotNull();
         assertThat(savedEnrollment.getId()).isNotNull();
 
@@ -105,47 +91,40 @@ public class EnrollmentRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el studentId sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el studentId sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenStudentIdIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(null)
                 .courseId(20L)
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentRepository.saveAndFlush(enrollment))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al guardar cuando el courseId sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al guardar cuando el courseId sea null")
     void save_ShouldThrowDataIntegrityViolationException_WhenCourseIdIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(null)
                 .build();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentRepository.saveAndFlush(enrollment))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe actualizar y retornar la inscripción cuando los campos requeridos estén presentes")
+    @DisplayName("Debe actualizar y retornar la inscripción " +
+            "cuando los campos requeridos estén presentes")
     void update_ShouldUpdateEnrollment_WhenRequiredFieldsArePresent() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment existingEnrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
@@ -157,17 +136,15 @@ public class EnrollmentRepositoryTest {
         savedEnrollment.setStudentId(11L);
         savedEnrollment.setCourseId(21L);
 
-        // ===== WHEN ===== //
-
-        // Al tener ID, JPA ejecuta un UPDATE en vez de INSERT
+        // WHEN
         Enrollment updatedEnrollment = enrollmentRepository.save(savedEnrollment);
         entityManager.flush();
         entityManager.clear();
 
-        Enrollment foundEnrollment = enrollmentRepository.findById(updatedEnrollment.getId()).orElseThrow();
+        Enrollment foundEnrollment = enrollmentRepository
+                .findById(updatedEnrollment.getId()).orElseThrow();
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(updatedEnrollment).isNotNull();
         assertThat(updatedEnrollment.getId()).isEqualTo(savedEnrollment.getId());
 
@@ -177,11 +154,10 @@ public class EnrollmentRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el studentId sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el studentId sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenStudentIdIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
@@ -192,18 +168,16 @@ public class EnrollmentRepositoryTest {
 
         savedEnrollment.setStudentId(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentRepository.saveAndFlush(savedEnrollment))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    @DisplayName("Debe lanzar (DataIntegrityViolationException) al actualizar cuando el courseId sea null")
+    @DisplayName("Debe lanzar (DataIntegrityViolationException) " +
+            "al actualizar cuando el courseId sea null")
     void update_ShouldThrowDataIntegrityViolationException_WhenCourseIdIsNull() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
@@ -214,20 +188,15 @@ public class EnrollmentRepositoryTest {
 
         savedEnrollment.setCourseId(null);
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatThrownBy(() -> enrollmentRepository.saveAndFlush(savedEnrollment))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ====================================== //
-
     @Test
     @DisplayName("Debe eliminar la inscripción cuando exista")
     void delete_ShouldDeleteEnrollment_WhenEnrollmentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Enrollment enrollment = Enrollment.builder()
                 .studentId(10L)
                 .courseId(20L)
@@ -236,25 +205,23 @@ public class EnrollmentRepositoryTest {
         Enrollment savedEnrollment = entityManager.persistAndFlush(enrollment);
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         enrollmentRepository.deleteById(savedEnrollment.getId());
         entityManager.flush();
         entityManager.clear();
 
-        Optional<Enrollment> deletedEnrollment = enrollmentRepository.findById(savedEnrollment.getId());
+        Optional<Enrollment> deletedEnrollment = enrollmentRepository
+                .findById(savedEnrollment.getId());
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(deletedEnrollment).isEmpty();
     }
 
     @Test
-    @DisplayName("No debe lanzar excepción ni eliminar registros existentes cuando la inscripción no exista")
+    @DisplayName("No debe lanzar excepción ni eliminar registros " +
+            "existentes cuando la inscripción no exista")
     void delete_ShouldDoNothing_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingId = 999L;
 
         Enrollment existingEnrollment = new Enrollment();
@@ -264,25 +231,20 @@ public class EnrollmentRepositoryTest {
         entityManager.persistAndFlush(existingEnrollment);
         entityManager.clear();
 
-        // ===== WHEN & THEN ===== //
-
+        // WHEN & THEN
         assertThatCode(() -> enrollmentRepository.deleteById(nonExistingId))
                 .doesNotThrowAnyException();
 
         entityManager.flush();
 
-        // Verifica que los registros existentes en la tabla permanezcan intactos
         assertThat(enrollmentRepository.count()).isEqualTo(1);
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe retornar la lista de inscripciones cuando el estudiante tenga inscripciones")
+    @DisplayName("Debe retornar la lista de inscripciones " +
+            "cuando el estudiante tenga inscripciones")
     void findAllByStudentId_ShouldReturnEnrollments_WhenStudentHasEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long targetStudentId = 1L;
 
         Enrollment enrollment1 = Enrollment.builder()
@@ -295,8 +257,6 @@ public class EnrollmentRepositoryTest {
                 .courseId(101L)
                 .build();
 
-        // Persiste una inscripción para el estudiante (2L), para verificar que la consulta
-        // SQL aplique el filtro WHERE y no devuelva las inscripciones de este
         Enrollment otherStudentEnrollment = Enrollment.builder()
                 .studentId(2L)
                 .courseId(102L)
@@ -308,12 +268,10 @@ public class EnrollmentRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Enrollment> enrollments = enrollmentRepository.findAllByStudentId(targetStudentId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollments).hasSize(2);
 
         assertThat(enrollments)
@@ -326,31 +284,26 @@ public class EnrollmentRepositoryTest {
     }
 
     @Test
-    @DisplayName("Debe retornar la lista vacía cuando el estudiante no tenga inscripciones")
+    @DisplayName("Debe retornar la lista vacía cuando " +
+            "el estudiante no tenga inscripciones")
     void findAllByStudentId_ShouldReturnEmptyList_WhenStudentHasNoEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingStudentId = 999L;
 
-        // ===== WHEN ===== //
+        // WHEN
+        List<Enrollment> enrollments = enrollmentRepository
+                .findAllByStudentId(nonExistingStudentId);
 
-        List<Enrollment> enrollments = enrollmentRepository.findAllByStudentId(nonExistingStudentId);
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollments).isNotNull();
         assertThat(enrollments).isEmpty();
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe retornar la lista de inscripciones cuando el curso tenga inscripciones")
+    @DisplayName("Debe retornar la lista de inscripciones " +
+            "cuando el curso tenga inscripciones")
     void findAllByCourseId_ShouldReturnEnrollments_WhenCourseHasEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long targetCourseId = 100L;
 
         Enrollment enrollment1 = Enrollment.builder()
@@ -374,12 +327,10 @@ public class EnrollmentRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Enrollment> enrollments = enrollmentRepository.findAllByCourseId(targetCourseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollments).hasSize(2);
 
         assertThat(enrollments)
@@ -394,29 +345,22 @@ public class EnrollmentRepositoryTest {
     @Test
     @DisplayName("Debe retornar la lista vacía cuando el curso no tenga inscripciones")
     void findAllByCourseId_ShouldReturnEmptyList_WhenCourseHasNoEnrollments() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingCourseId = 999L;
 
-        // ===== WHEN ===== //
-
+        // WHEN
         List<Enrollment> enrollments = enrollmentRepository.findAllByCourseId(nonExistingCourseId);
 
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(enrollments).isNotNull();
         assertThat(enrollments).isEmpty();
     }
 
-    // ====================================== //
-
     @Test
-    @DisplayName("Debe retornar (true) cuando exista una inscripción para el estudiante y curso indicados")
+    @DisplayName("Debe retornar (true) cuando exista una inscripción " +
+            "para el estudiante y curso indicados")
     void existsByStudentIdAndCourseId_ShouldReturnTrue_WhenEnrollmentExists() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long targetStudentId = 1L;
         Long targetCourseId = 100L;
 
@@ -428,21 +372,19 @@ public class EnrollmentRepositoryTest {
         entityManager.persistAndFlush(enrollment);
         entityManager.clear();
 
-        // ===== WHEN ===== //
+        // WHEN
+        boolean exists = enrollmentRepository
+                .existsByStudentIdAndCourseId(targetStudentId, targetCourseId);
 
-        boolean exists = enrollmentRepository.existsByStudentIdAndCourseId(targetStudentId, targetCourseId);
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isTrue();
     }
 
     @Test
-    @DisplayName("Debe retornar (false) cuando el estudiante esté inscrito en otro curso diferente")
+    @DisplayName("Debe retornar (false) cuando el estudiante " +
+            "esté inscrito en otro curso diferente")
     void existsByStudentIdAndCourseId_ShouldReturnFalse_WhenStudentIsEnrolledInDifferentCourse() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long targetStudentId = 1L;
         Long enrolledCourseId = 100L;
         Long nonEnrolledCourseId = 200L;
@@ -455,21 +397,19 @@ public class EnrollmentRepositoryTest {
         entityManager.persistAndFlush(enrollment);
         entityManager.clear();
 
-        // ===== WHEN ===== //
+        // WHEN
+        boolean exists = enrollmentRepository
+                .existsByStudentIdAndCourseId(targetStudentId, nonEnrolledCourseId);
 
-        boolean exists = enrollmentRepository.existsByStudentIdAndCourseId(targetStudentId, nonEnrolledCourseId);
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isFalse();
     }
 
     @Test
-    @DisplayName("Debe retornar (false) cuando el curso tenga inscrito a otro estudiante diferente")
+    @DisplayName("Debe retornar (false) cuando el curso tenga " +
+            "inscrito a otro estudiante diferente")
     void existsByStudentIdAndCourseId_ShouldReturnFalse_WhenCourseHasDifferentStudent() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long enrolledStudentId = 1L;
         Long nonEnrolledStudentId = 2L;
         Long targetCourseId = 100L;
@@ -482,31 +422,27 @@ public class EnrollmentRepositoryTest {
         entityManager.persistAndFlush(enrollment);
         entityManager.clear();
 
-        // ===== WHEN ===== //
+        // WHEN
+        boolean exists = enrollmentRepository
+                .existsByStudentIdAndCourseId(nonEnrolledStudentId, targetCourseId);
 
-        boolean exists = enrollmentRepository.existsByStudentIdAndCourseId(nonEnrolledStudentId, targetCourseId);
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isFalse();
     }
 
     @Test
-    @DisplayName("Debe retornar (false) cuando no exista una inscripcion para el estudiante y curso indicados")
+    @DisplayName("Debe retornar (false) cuando no exista una " +
+            "inscripcion para el estudiante y curso indicados")
     void existsByStudentIdAndCourseId_ShouldReturnFalse_WhenEnrollmentDoesNotExist() {
-
-        // ===== GIVEN ===== //
-
+        // GIVEN
         Long nonExistingStudentId = 999L;
         Long nonExistingCourseId = 999L;
 
-        // ===== WHEN ===== //
+        // WHEN
+        boolean exists = enrollmentRepository
+                .existsByStudentIdAndCourseId(nonExistingStudentId, nonExistingCourseId);
 
-        boolean exists = enrollmentRepository.existsByStudentIdAndCourseId(
-                nonExistingStudentId, nonExistingCourseId);
-
-        // ===== THEN ===== //
-
+        // THEN
         assertThat(exists).isFalse();
     }
 }

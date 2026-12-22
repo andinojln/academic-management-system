@@ -23,7 +23,6 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional(readOnly = true)
     public List<StudentDTO> findAll() {
-
         List<Student> students = studentRepository.findAll();
         return studentMapper.toDTOList(students);
     }
@@ -31,22 +30,18 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional(readOnly = true)
     public StudentDTO findById(Long id) {
-
         return studentRepository.findById(id)
                 .map(studentMapper::toDTO)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Estudiante no encontrado con el ID: " + id
-                ));
+                        "Estudiante no encontrado con el ID: " + id));
     }
 
     @Override
     @Transactional
     public StudentDTO save(StudentDTO student) {
-
         if (studentRepository.existsByEmail(student.email())) {
             throw new ConflictException(
-                    "El email '" + student.email() + "' ya se encuentra registrado"
-            );
+                    "El email '" + student.email() + "' ya se encuentra registrado");
         }
 
         Student studentToSave = studentMapper.toEntity(student);
@@ -57,17 +52,14 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional
     public StudentDTO update(Long id, StudentDTO student) {
-
         Student existingStudent = studentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Estudiante no encontrado con el ID: " + id)
-                );
+                        "Estudiante no encontrado con el ID: " + id));
 
         if (!existingStudent.getEmail().equals(student.email()) &&
                 studentRepository.existsByEmail(student.email())) {
             throw new ConflictException(
-                    "El email '" + student.email() + "' ya se encuentra registrado"
-            );
+                    "El email '" + student.email() + "' ya se encuentra registrado");
         }
 
         existingStudent.setName(student.name());
@@ -81,11 +73,9 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional
     public void delete(Long id) {
-
         if (!studentRepository.existsById(id)) {
             throw new ResourceNotFoundException(
-                    "Estudiante no encontrado con el ID: " + id
-            );
+                    "Estudiante no encontrado con el ID: " + id);
         }
 
         studentRepository.deleteById(id);
